@@ -16,6 +16,23 @@ bot publishes posts to a channel at the scheduled time.
 
 Python 3.11+, Django 5, aiogram 3, SQLite, Docker Compose
 
+## Run it on Windows
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+copy .env.example .env
+.venv\Scripts\python manage.py migrate
+.venv\Scripts\python manage.py createsuperuser
+.venv\Scripts\python manage.py runserver
+```
+
+Put your own `DJANGO_SECRET_KEY` in `.env`, then open
+http://127.0.0.1:8000/admin/
+
+Run the tests with `.venv\Scripts\python manage.py test`.
+
 ## Status
 
-Just started. Setup instructions will be added when there is code to run.
+Done: database for cities, stores, categories, products and price history,
+and the Django admin for them. Next: custom pages.
