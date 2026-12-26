@@ -1,0 +1,17 @@
+# Secrets: never upload the real .env
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Database and uploaded photos
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+/media/
+
+# Editor
+.idea/
