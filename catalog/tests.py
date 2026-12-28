@@ -1,3 +1,4 @@
+from datetime import timedelta
 from io import StringIO
 
 from django.contrib.auth import get_user_model
@@ -6,6 +7,7 @@ from django.core.management import call_command
 from django.db.models import ProtectedError
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
 
 from .models import Category, City, Price, Product, Store
 
@@ -106,8 +108,22 @@ class SeedDemoTests(TestCase):
 
     def test_second_run_adds_nothing(self):
         self.seed()
-        counts = [m.objects.count() for m in (City, Store, Category, Product)]
+        counts = [m.objects.count() for m in (City, Store, Category, Product, Price)]
         self.seed()
         self.assertEqual(
-            counts, [m.objects.count() for m in (City, Store, Category, Product)]
+            counts, [m.objects.count() for m in (City, Store, Category, Product, Price)]
         )
+
+    def test_prices_are_valid_and_cover_several_weeks(self):
+        self.seed()
+        oldest = Price.objects.earliest("recorded_at").recorded_at
+        self.assertLess(oldest, timezone.now() - timedelta(weeks=4))
+        self.assertTrue(Price.objects.filter(is_promotion=True).exists())
+        # bulk_create() skips validation, so check the rows here.
+        for price in Price.objects.select_related("product", "store__city"):
+            price.full_clean()
+
+    def test_some_products_are_missing_in_some_stores(self):
+        self.seed()
+        pairs = Price.objects.order_by().values("product", "store").distinct().count()
+        self.assertLess(pairs, Product.objects.count() * Store.objects.count())

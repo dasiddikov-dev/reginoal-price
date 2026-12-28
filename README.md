@@ -31,11 +31,12 @@ copy .env.example .env
 Put your own `DJANGO_SECRET_KEY` in `.env`, then open
 http://127.0.0.1:8000/admin/
 
-`seed_demo` adds demo cities, stores and products. The stores are invented.
+`seed_demo` adds demo cities, stores, products, six weeks of prices
+and some promotions. The stores and prices are invented.
 
 Run the tests with `.venv\Scripts\python manage.py test`.
 
 ## Status
 
 Done: database for cities, stores, categories, products and price history,
-and the Django admin for them. Next: custom pages.
+the Django admin for them, and demo data. Next: custom pages.
