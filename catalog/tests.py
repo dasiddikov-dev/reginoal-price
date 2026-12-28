@@ -1,5 +1,8 @@
+from io import StringIO
+
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
+from django.core.management import call_command
 from django.db.models import ProtectedError
 from django.test import TestCase
 from django.urls import reverse
@@ -88,3 +91,23 @@ class AdminTests(CatalogTestCase):
         price.save()
         url = reverse("admin:catalog_price_change", args=[price.pk])
         self.assertEqual(self.client.post(url, {"amount": 1}).status_code, 403)
+
+
+class SeedDemoTests(TestCase):
+    def seed(self):
+        call_command("seed_demo", stdout=StringIO())
+
+    def test_creates_enough_demo_data(self):
+        self.seed()
+        self.assertGreaterEqual(City.objects.count(), 3)
+        self.assertGreaterEqual(Store.objects.count(), 8)
+        self.assertGreaterEqual(Category.objects.count(), 5)
+        self.assertGreaterEqual(Product.objects.count(), 30)
+
+    def test_second_run_adds_nothing(self):
+        self.seed()
+        counts = [m.objects.count() for m in (City, Store, Category, Product)]
+        self.seed()
+        self.assertEqual(
+            counts, [m.objects.count() for m in (City, Store, Category, Product)]
+        )
